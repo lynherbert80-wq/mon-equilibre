@@ -1,0 +1,639 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Mon équilibre</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Mon équilibre">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#ffd23f">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#ffffff;--ink:#13262d;--mut:#566a70;--deep:#1d2433;--sun:#ffd23f;--sunink:#1d2433;--acc:#ff6b4a;--acci:#b13f1c;--peach:#ffe7da;--line:#e1e8e9;--card:#f5f8f8;--gold:#ffc44d;--ok:#0e7356}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#0c191e;--ink:#e8f0f1;--mut:#9fb2b6;--deep:#3b4566;--acci:#ff9c82;--peach:#35251f;--line:#20343b;--card:#12242b;--ok:#62d6ab}}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(20px,3.5vw,48px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;border-radius:12px;min-height:44px;padding:8px 16px;font-weight:800;background:var(--card);color:var(--ink)}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+button.pri{background:var(--acc);color:#2a0d03}
+button:disabled{opacity:.45;cursor:not-allowed}
+input,select,textarea{font-size:16px;border:1.5px solid var(--line);background:var(--bg);border-radius:10px;padding:10px 12px;min-height:44px;width:100%}
+label{font-weight:600;font-size:15px;display:grid;gap:4px}
+h1,h2,h3,.big,.amt,.stats strong,.crit strong,header nav b{font-family:Fredoka,Nunito,system-ui,sans-serif;font-weight:600}
+h1{font-size:clamp(34px,5vw,50px);line-height:1.05;margin:4px 0 8px;font-weight:800}
+h2{font-size:24px;line-height:1.2;margin:0 0 6px}
+h3{font-size:18px;margin:0 0 4px}
+p{margin:0 0 10px}
+.mut{color:var(--mut)}.small{font-size:14px}
+header.top{background:var(--sun);color:var(--sunink);position:relative;overflow:hidden;padding-top:max(20px,env(safe-area-inset-top,0px))}
+header.top::before,header.top::after{content:"";position:absolute;border-radius:50%;background:#ffffff;opacity:.28;pointer-events:none}
+header.top::before{width:340px;height:340px;right:-90px;top:-140px}header.top::after{width:180px;height:180px;left:-60px;bottom:-90px}
+header .wrap{position:relative;z-index:1}
+header nav{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:18px}
+header nav b{font-size:19px;margin-right:auto}
+header nav a{color:var(--sunink);text-decoration:none;font-weight:800;padding:10px 14px;border-radius:999px;min-height:44px;display:inline-flex;align-items:center}
+header nav a[aria-current=page]{background:var(--sunink);color:var(--sun)}
+header nav a:focus-visible{outline:3px solid var(--sunink)}
+.hero{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:24px;align-items:center}
+.hero .date{text-transform:none;opacity:.8;font-weight:600}
+.stats{display:flex;flex-wrap:wrap;gap:10px 28px;margin:14px 0}
+.stats div{display:grid}.stats strong{font-size:30px;line-height:1.1}.stats span{opacity:.8;font-size:14px}
+.lvl{height:14px;border-radius:99px;background:rgba(29,36,51,.14);overflow:hidden;max-width:460px}
+.lvl i{display:block;height:100%;background:var(--acc);border-radius:99px}
+.side{display:flex;align-items:flex-end;justify-content:center;gap:8px}
+.buddy{display:grid;justify-items:center;gap:6px;width:min(210px,44vw)}
+.bubble{background:#fff;color:#1d2433;border-radius:18px;padding:10px 14px;font-weight:700;font-size:15px;line-height:1.3;position:relative;box-shadow:0 3px 0 rgba(29,36,51,.15);text-align:center}
+.bubble::after{content:"";position:absolute;left:50%;bottom:-9px;margin-left:-9px;border:9px solid transparent;border-bottom:0;border-top-color:#fff}
+#pepite{background:none;padding:0;border-radius:50%;width:100%;min-height:0}
+#pepite svg{width:100%;height:auto;display:block}
+.jar{display:grid;justify-items:center;text-align:center;width:min(170px,36vw)}
+.jar svg{width:100%;height:auto}
+.jar .amt{font-size:38px;font-weight:800;line-height:1}
+.jar .nxt{opacity:.85;font-size:14px;margin-top:4px}
+#sync{font-size:13px;opacity:.75;margin-top:10px}
+main section{display:none}main section.on{display:block}
+.grid2{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:28px}
+.card{background:var(--card);border-radius:18px;padding:18px}
+ul.defis{list-style:none;padding:0;margin:12px 0;display:grid;gap:10px}
+ul.defis li{display:flex;gap:12px;align-items:center;background:var(--card);border-radius:20px;padding:10px 12px;border:2px solid transparent}
+ul.defis li.done{background:color-mix(in srgb,var(--c) 22%,var(--bg));border-color:var(--c)}
+.tick{width:48px;height:48px;flex:none;border-radius:50%;border:3px solid var(--c);background:transparent;padding:0;display:grid;place-items:center}
+.tick[aria-pressed=true]{background:var(--c)}
+.tick svg{width:24px;height:24px;stroke:#1d2433;stroke-width:3;fill:none;opacity:0}
+.tick[aria-pressed=true] svg{opacity:1}
+.dtxt{flex:1}.dtxt small{display:inline-block;margin-top:3px;font-weight:800;font-size:13px;background:var(--c);color:#1d2433;border-radius:99px;padding:1px 10px}
+.dtxt small em{color:#1d2433;font-style:normal;font-weight:800}
+.swap{background:transparent;color:var(--acci);font-size:14px;padding:6px 10px}
+.prog{font-weight:800;font-size:18px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 14px}
+.chips button{background:var(--card);border:1.5px solid var(--line);font-weight:600;font-size:15px;padding:6px 12px}
+.chips button[aria-pressed=true]{background:var(--deep);color:#fff;border-color:var(--deep)}
+.surprise{background:var(--gold);color:#2b1d00;border-radius:16px;padding:14px 16px;margin:10px 0;font-weight:600}
+.surprise strong{display:block;font-size:19px}
+ol.steps{padding-left:22px;margin:8px 0 12px}ol.steps li{margin:4px 0}
+.out{white-space:pre-wrap;background:var(--peach);border-radius:16px;padding:16px;margin-top:12px;min-height:60px}
+.out:empty{display:none}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:end}
+.big{font-size:44px;font-weight:800;line-height:1}
+.tier{margin:22px 0 6px}
+.rw{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:10px}
+.rw div{background:var(--card);border-radius:14px;padding:12px;display:grid;gap:8px;align-content:space-between}
+.rw b{font-size:15px;font-weight:600}.rw span{color:var(--acci);font-weight:800}
+.hist{list-style:none;padding:0;margin:8px 0}.hist li{padding:8px 0;border-bottom:1px solid var(--line)}
+#chart{width:100%;height:240px;display:block}
+.heat{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;max-width:420px}
+.heat i{aspect-ratio:1;border-radius:8px;background:var(--card);display:grid;place-items:center;font-style:normal;font-size:12px;color:var(--mut);font-weight:800}
+.crit{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px;margin-top:10px}
+.crit div{background:var(--c);color:#1d2433;border-radius:22px;padding:16px}
+.crit strong{display:block;font-size:30px;line-height:1.1;margin:4px 0}
+.crit span{opacity:.85;font-size:14px}
+.stk{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:14px;margin:12px 0 28px}
+.stk div{display:grid;justify-items:center;text-align:center;gap:4px;font-size:13px;font-weight:700;line-height:1.2}
+.stk svg{width:84px;height:84px}
+.stk div.off{opacity:.45}.stk small{font-weight:600;color:var(--mut)}
+.pname{font:600 14px Fredoka,Nunito,sans-serif;background:#1d2433;color:#ffd23f;border-radius:99px;padding:2px 12px}
+.evo{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:12px;margin:12px 0}
+.evo div{display:grid;justify-items:center;text-align:center;font-size:13px;font-weight:700;line-height:1.2;background:var(--card);border-radius:18px;padding:8px}
+.evo div.now{background:#ffd23f;color:#1d2433}
+.evo svg{width:88px;height:auto}.evo .lock svg{filter:grayscale(1);opacity:.4}.evo small{font-weight:600;color:var(--mut)}.evo .now small{color:#1d2433}
+.chestBtn{display:flex;gap:14px;align-items:center;width:100%;text-align:left;background:#1d2433;color:#ffd23f;border-radius:20px;padding:12px 16px;margin:10px 0;font-size:17px}
+.chestBtn svg{width:64px;flex:none}
+.opened{background:#fff3c4;color:#1d2433;border:3px dashed #1d2433;border-radius:20px;padding:14px 16px;margin:10px 0;font-weight:600}
+.opened strong{display:block;font:600 19px Fredoka,Nunito,sans-serif}
+@keyframes wob{0%,100%{transform:rotate(0)}25%{transform:rotate(-8deg)}75%{transform:rotate(8deg)}}
+@media(prefers-reduced-motion:no-preference){.chestBtn svg{animation:wob 1.2s ease-in-out infinite}}
+.cf{position:fixed;width:9px;height:14px;border-radius:3px;pointer-events:none;z-index:9}
+.ft{position:fixed;font:700 22px Fredoka,Nunito,sans-serif;color:var(--acc);z-index:9;pointer-events:none;-webkit-text-stroke:1px #fff}
+@keyframes dance{0%,100%{transform:rotate(-6deg) translateY(0)}50%{transform:rotate(6deg) translateY(-10px)}}
+@keyframes hop{0%,100%{transform:translateY(0)}40%{transform:translateY(-16px)}}
+@keyframes snooze{0%,100%{transform:scale(1)}50%{transform:scale(1.03,.97)}}
+@media(prefers-reduced-motion:no-preference){#pepite.st3 svg{animation:dance .7s ease-in-out infinite}#pepite.hop svg{animation:hop .45s ease}#pepite.st0 svg{animation:snooze 3s ease-in-out infinite;transform-origin:50% 100%}}
+.foot{border-top:1px solid var(--line);margin-top:28px}
+a{color:var(--acci)}
+@media(max-width:760px){.hero,.grid2{grid-template-columns:minmax(0,1fr)}.side{order:-1}}
+@media(prefers-reduced-motion:no-preference){.lvl i,ul.defis li{transition:all .25s}}
+</style>
+</head>
+<body>
+<header class="top band"><div class="wrap">
+  <nav aria-label="Rubriques">
+    <b>Mon équilibre</b>
+    <a href="#aujourdhui">Aujourd'hui</a>
+    <a href="#coach">Coach</a>
+    <a href="#recompenses">Récompenses</a>
+    <a href="#suivi">Suivi</a>
+  </nav>
+  <div class="hero">
+    <div>
+      <p class="date" id="date"></p>
+      <h1 id="hello">Bonjour</h1>
+      <p id="season"></p>
+      <div class="stats">
+        <div><strong id="streak">0</strong><span>jours de série</span></div>
+        <div><strong id="level">Éveil</strong><span id="pts">0 point</span></div>
+        <div><strong id="jok">2</strong><span>jokers cette semaine</span></div>
+      </div>
+      <div class="lvl" aria-hidden="true"><i id="lvlbar" style="width:0"></i></div>
+      <p id="sync">Connexion…</p>
+    </div>
+    <div class="side">
+      <div class="buddy"><div class="bubble" id="bubble" aria-live="polite">Coucou !</div><button id="pepite" aria-label="Pépite, ta mascotte : clique pour une blague ou un encouragement"></button><div class="pname" id="pname"></div></div>
+      <div class="jar">
+      <svg viewBox="0 0 200 240" role="img" aria-label="Ma cagnotte bien-être">
+        <defs><clipPath id="jc"><rect x="30" y="56" width="140" height="172" rx="38"/></clipPath>
+        <linearGradient id="gl" x1="0" x2="1"><stop offset="0" stop-color="#ffffff" stop-opacity=".7"/><stop offset="1" stop-color="#ffffff" stop-opacity=".4"/></linearGradient></defs>
+        <ellipse cx="100" cy="232" rx="72" ry="7" fill="#1d2433" opacity=".18"/>
+        <rect x="30" y="56" width="140" height="172" rx="38" fill="url(#gl)"/>
+        <g clip-path="url(#jc)" id="coins"></g>
+        <rect x="30" y="56" width="140" height="172" rx="38" fill="none" stroke="#1d2433" stroke-width="5"/>
+        <path d="M48 96 Q44 140 52 190" stroke="#ffffff" stroke-opacity=".55" stroke-width="7" fill="none" stroke-linecap="round"/>
+        <rect x="56" y="40" width="88" height="22" rx="8" fill="#ffffff" stroke="#1d2433" stroke-width="4"/>
+        <rect x="50" y="18" width="100" height="26" rx="9" fill="#ff6b4a" stroke="#1d2433" stroke-width="4"/>
+        <rect x="58" y="22" width="84" height="6" rx="3" fill="#ffffff" opacity=".35"/>
+        <rect x="88" y="26" width="24" height="5" rx="2.5" fill="#7a2a12"/>
+      </svg>
+      <div class="amt" id="solde">0,00 €</div>
+      <div class="nxt" id="next"></div>
+    </div>
+    </div>
+  </div>
+</div></header>
+
+<main class="band"><div class="wrap">
+
+<section id="v-aujourdhui">
+  <div class="grid2">
+    <div>
+      <h2>Mes 5 défis du jour</h2>
+      <p class="mut small" id="themeNote"></p>
+      <ul class="defis" id="defis"></ul>
+      <p class="prog" id="prog"></p>
+      <div id="surprise"></div>
+      <div id="chest"></div>
+      <h3>Mon énergie ce matin</h3>
+      <div class="chips" id="energy"></div>
+      <h3>Mon humeur ce soir</h3>
+      <div class="chips" id="mood"></div>
+      <button id="joker"></button>
+      <p class="mut small" style="margin-top:8px">Un joker protège ta série les jours impossibles (garde, rush, fatigue). 2 par semaine, sans culpabilité.</p>
+    </div>
+    <div class="card">
+      <h2>Séance douce du jour</h2>
+      <div class="chips" id="dur"></div>
+      <h3 id="spT"></h3>
+      <p class="mut small" id="spD"></p>
+      <ol class="steps" id="spS"></ol>
+      <button id="spN">Une autre séance</button>
+    </div>
+  </div>
+</section>
+
+<section id="v-coach">
+  <div class="grid2">
+    <div>
+      <h2>Ton coach Pépite</h2>
+      <p class="mut">Le matin elle prépare ta journée selon ton énergie, le soir elle fait le bilan avec toi. Elle ne remplace pas un médecin ni un·e diététicien·ne.</p>
+      <div class="row" style="margin:14px 0">
+        <label style="flex:1 1 180px">Temps dispo pour bouger
+          <select id="ctime"><option value="10">10 min</option><option value="20" selected>20 min</option><option value="30">30 min</option></select></label>
+        <label style="flex:1 1 180px">Aujourd'hui
+          <select id="ckids"><option value="oui">j'ai les enfants</option><option value="non">je n'ai pas les enfants</option></select></label>
+      </div>
+      <div class="row">
+        <button class="pri" id="bAM">Mon plan du matin</button>
+        <button class="pri" id="bPM">Mon bilan du soir</button>
+        <button id="bMeal">Une idée repas express</button>
+      </div>
+      <div class="out" id="coachOut" aria-live="polite"></div>
+      <p class="mut small" style="margin-top:10px">Pense à noter ton énergie le matin et ton humeur le soir dans l'onglet Aujourd'hui : Pépite s'en sert.</p>
+    </div>
+    <div class="card">
+      <h3>Le dernier mot de Pépite</h3>
+      <p class="mut small">Matin</p><div class="out" id="lastAM" style="margin-top:4px"></div>
+      <p class="mut small" style="margin-top:12px">Soir</p><div class="out" id="lastPM" style="margin-top:4px"></div>
+    </div>
+  </div>
+</section>
+
+<section id="v-recompenses">
+  <div class="grid2">
+    <div>
+      <h2>Ma cagnotte</h2>
+      <div class="big" id="solde2">0,00 €</div>
+      <p class="mut" id="earned"></p>
+      <p>Chaque défi validé rapporte <strong id="rateTxt">0,50 €</strong>, une journée complète ajoute un bonus. Le conseil qui marche : mets <em>vraiment</em> cette somme dans une tirelire.</p>
+    </div>
+    <div class="card">
+      <h3>Envie de surprise ?</h3>
+      <p class="mut small">Une idée tirée au hasard parmi celles que ta cagnotte peut payer.</p>
+      <button class="pri" id="draw">Tirer une récompense</button>
+      <div class="out" id="drawOut"></div>
+    </div>
+  </div>
+  <div class="card" style="margin-top:22px">
+    <h3>Ma semaine pour Plum</h3>
+    <p class="mut small">Chaque dimanche, verse dans Plum ce que tu as gagné dans la semaine (une poche « Mes récompenses » par exemple), puis confirme ici.</p>
+    <div class="row"><div><div class="big" id="plumWeek">0,00 €</div><p class="mut small" id="plumInfo"></p></div><button class="pri" id="plumDone">J'ai versé cette somme dans Plum</button></div>
+    <p class="small" id="plumTot"></p>
+  </div>
+  <div id="tiers"></div>
+  <h3 class="tier">Ajouter ma propre idée</h3>
+  <div class="row">
+    <label style="flex:3 1 220px">Récompense<input id="rwL" placeholder="Une séance de cinéma avec ma meilleure amie"></label>
+    <label style="flex:1 1 100px">Prix (€)<input id="rwC" type="number" min="0" step="1" inputmode="decimal" placeholder="15"></label>
+    <button id="rwAdd">Ajouter</button>
+  </div>
+  <p class="mut small" style="margin-top:8px">Prix indicatifs : adapte-les à ta réalité.</p>
+  <h3 class="tier">Ce que je me suis offert</h3>
+  <ul class="hist" id="hist"></ul>
+</section>
+
+<section id="v-suivi">
+  <h2>Mes 3 critères</h2>
+  <div class="crit" id="crit"></div>
+  <h2 style="margin-top:28px">L'évolution de Pépite <span class="mut small" id="evoN"></span></h2>
+  <div class="evo" id="evo"></div>
+  <h2 style="margin-top:28px">Mes autocollants <span class="mut small" id="stkN"></span></h2>
+  <div class="stk" id="stk"></div>
+  <div class="card" style="margin:18px 0 28px">
+    <h3>Mon ressenti de la semaine</h3>
+    <p class="mut small">Mes vêtements cette semaine</p>
+    <div class="chips" id="clothes"></div>
+    <p class="mut small">Mon moral cette semaine</p>
+    <div class="chips" id="wmoral"></div>
+  </div>
+  <div class="grid2">
+    <div>
+      <h2 id="wTitle">Mon évolution</h2>
+      <p class="mut small">Une pesée par semaine suffit : même jour, même heure, au réveil. Le poids varie d'un jour à l'autre, c'est la tendance qui compte.</p>
+      <svg id="chart" role="img" aria-label="Courbe de poids"></svg>
+      <div class="row" style="margin-top:12px">
+        <label style="flex:1 1 120px">Poids (kg)<input id="kg" type="number" step="0.1" inputmode="decimal"></label>
+        <label style="flex:1 1 120px">Tour de taille (cm)<input id="waist" type="number" step="0.5" inputmode="decimal"></label>
+        <button class="pri" id="kgSave">Enregistrer</button>
+      </div>
+      <ul class="hist" id="wList"></ul>
+    </div>
+    <div>
+      <h3>Mes 4 dernières semaines</h3>
+      <p class="mut small">Plus c'est foncé, plus de défis validés. J = joker.</p>
+      <div class="heat" id="heat"></div>
+      <h3 style="margin-top:24px">Réglages</h3>
+      <div style="display:grid;gap:10px">
+        <label>Poids de départ (kg)<input id="sKg" type="number" step="0.1" inputmode="decimal"></label>
+        <label>Objectif (kg)<input id="gKg" type="number" step="0.1" inputmode="decimal"></label>
+        <label>Gain par défi (€)<input id="rate" type="number" step="0.1" min="0" inputmode="decimal"></label>
+        <label>Début de ma saison 1<input id="sDate" type="date"></label>
+      </div>
+      <h3 style="margin-top:24px">Ma sauvegarde</h3>
+      <p class="mut small">Tes données sont uniquement dans ce téléphone. Une fois par semaine, copie ta sauvegarde et colle-la dans Notes ou envoie-la-toi par mail.</p>
+      <button id="copy">Copier ma sauvegarde</button>
+      <label style="margin-top:12px" for="restore">Restaurer une sauvegarde (colle-la ici)</label>
+      <textarea id="restore" rows="3"></textarea>
+      <button id="doRestore" style="margin-top:8px">Restaurer</button>
+      <p class="mut small" id="copyMsg"></p>
+    </div>
+  </div>
+  <div class="foot">
+    <p class="mut small" style="margin-top:14px">Repères utilisés : au moins 150 minutes d'activité physique modérée par semaine (recommandation OMS) ; repères alimentaires du Programme national nutrition santé, sur <a href="https://www.mangerbouger.fr">mangerbouger.fr</a>. Rythme de perte conseillé : progressif. Pour un objectif important ou un souci de santé, parles-en à ton médecin.</p>
+  </div>
+</section>
+
+</div></main>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const key=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const parse=k=>{const[y,m,d]=k.split('-').map(Number);return new Date(y,m-1,d)};
+const addD=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
+const eur=n=>(+n||0).toLocaleString('fr-FR',{style:'currency',currency:'EUR'});
+const today=()=>key(new Date());
+const diffDays=(a,b)=>Math.round((parse(b)-parse(a))/864e5);
+function rng(seed){let h=1779033703;for(const c of seed)h=Math.imul(h^c.charCodeAt(0),3432918353),h=h<<13|h>>>19;return()=>{h=Math.imul(h^h>>>16,2246822507);h=Math.imul(h^h>>>13,3266489909);h^=h>>>16;return(h>>>0)/4294967296}}
+
+const CATS=[{id:'bouger',n:'Bouger',c:'#ff8a6b'},{id:'assiette',n:'Assiette',c:'#3fcfb4'},{id:'eau',n:'Hydratation',c:'#6cb8ff'},{id:'moi',n:'Pour moi',c:'#ff9fc4'},{id:'sommeil',n:'Sommeil',c:'#b6a6ff'}];
+const PAL=CATS.map(c=>c.c).concat('#ffd23f');
+const POOL={
+ bouger:['Marcher 20 minutes, même en plusieurs fois','10 minutes de mobilité douce au réveil','Danser 3 chansons avec les enfants','Prendre les escaliers à chaque fois aujourd\'hui','15 minutes de pilates débutant','10 minutes d\'étirements avant de dormir','Une balade digestive de 10 minutes après un repas','Descendre un arrêt plus tôt ou se garer plus loin','Gainage doux : 3 fois 20 secondes','5 minutes debout toutes les heures de bureau','Une séance douce du jour, au choix'],
+ assiette:['Des légumes à 2 repas','Un fruit frais au goûter','Un repas assise, sans écran, en prenant le temps','Des légumineuses aujourd\'hui (lentilles, pois chiches…)','Des féculents complets à un repas','Une poignée de fruits à coque non salés','Un dîner maison simple, même rapide','Écouter sa faim : se servir une fois, attendre avant de se resservir','Une nouvelle couleur de légume dans l\'assiette'],
+ eau:['1,5 litre d\'eau sur la journée','Un grand verre d\'eau au réveil','Remplacer une boisson sucrée par de l\'eau ou une infusion','Une gourde toujours à portée de main','Un verre d\'eau avant chaque repas'],
+ moi:['10 minutes rien que pour moi','Noter 3 choses positives de la journée','5 minutes de respiration lente','Appeler ou écrire à une amie','Lire 10 pages d\'un livre plaisir','Un soin : crème, masque ou douche sans se presser','Sortir prendre l\'air 5 minutes, sans téléphone','Dire non à une chose qui n\'est pas urgente'],
+ sommeil:['Écrans coupés 30 minutes avant de dormir','Couchée avant 23 h','Une routine du soir calme (tisane, lecture)','Préparer ses affaires la veille pour un matin serein','Une micro-sieste de 15 minutes si possible']
+};
+const SEASONS=[{c:'bouger',n:'Je bouge en douceur'},{c:'eau',n:'Je m\'hydrate'},{c:'sommeil',n:'Je dors mieux'},{c:'assiette',n:'Mon assiette colorée'},{c:'moi',n:'Je prends soin de moi'}];
+const LEVELS=['Graine','Pousse','Bourgeon','Fleur','Fleur au chaud','Fleur stylée','Super fleur','Reine des fleurs'];
+const lvlOf=()=>Math.min(Math.floor(points()/PER_LVL),LEVELS.length-1);
+const PER_LVL=40;
+const ENERGY=['Épuisée','Fatiguée','Ça va','En forme','Au top'];
+const MOOD=['Difficile','Bof','Correcte','Bonne','Super'];
+const SPORT=[
+ {d:10,t:'Réveil mobilité',x:'Debout ou au bord du lit, sans matériel.',s:['Cercles d\'épaules : 1 min','Rotations du bassin : 1 min','Chat-vache à quatre pattes : 2 min','Fentes douces en tenant une chaise : 2 min','Étirement latéral, bras au ciel : 2 min','Respiration lente, 4 temps inspire, 6 expire : 2 min']},
+ {d:10,t:'Danse dans le salon',x:'À faire avec les enfants : ça compte double dans le cœur.',s:['Choisir 3 chansons (une chacun si possible)','Chanson 1 : on s\'échauffe, bras et épaules','Chanson 2 : on bouge tout, on saute si on veut','Chanson 3 : plus lent, on s\'étire en dansant']},
+ {d:10,t:'Gainage doux',x:'Sur un tapis ou une serviette.',s:['Planche sur les genoux : 3 fois 20 s','Pont fessier : 3 fois 12','Chien-oiseau : 2 fois 8 par côté','Étirement posture de l\'enfant : 1 min']},
+ {d:10,t:'Étirements du soir',x:'Pour mieux dormir, lumière tamisée.',s:['Nuque, oreille vers l\'épaule : 1 min','Pince assise jambes tendues : 2 min','Papillon : 2 min','Torsion allongée de chaque côté : 2 min','Jambes contre le mur : 3 min']},
+ {d:20,t:'Marche active',x:'Rythme où l\'on peut parler mais plus chanter.',s:['5 min de marche tranquille','10 min de marche soutenue, bras qui balancent','5 min de retour au calme','Étirer mollets et cuisses : 2 min']},
+ {d:20,t:'Pilates débutant',x:'Respiration lente, ventre rentré sans forcer.',s:['Respiration thoracique allongée : 2 min','Bascule du bassin : 2 fois 10','Pont en déroulant la colonne : 2 fois 10','Coquillage de chaque côté : 2 fois 12','Cent modifié, pieds au sol : 3 fois 30 s','Cygne doux sur le ventre : 2 fois 8','Posture de l\'enfant : 2 min']},
+ {d:20,t:'Yoga doux',x:'Aucune posture ne doit faire mal.',s:['Salutation au soleil lente : 3 fois','Guerrier 2 de chaque côté : 30 s','Arbre, main sur le mur si besoin : 30 s par jambe','Chien tête en bas, genoux pliés : 1 min','Torsion allongée : 1 min par côté','Relaxation : 4 min']},
+ {d:20,t:'Renfo debout',x:'Avec une chaise et un mur.',s:['Squat en s\'asseyant sur la chaise : 3 fois 10','Pompes contre le mur : 3 fois 10','Montées sur la pointe des pieds : 3 fois 15','Fentes arrière en se tenant : 2 fois 8 par jambe','Étirements : 3 min']},
+ {d:30,t:'Balade nature',x:'Parc, forêt ou bord de l\'eau, seule ou accompagnée.',s:['25 min de marche à ton rythme','Dans la côte ou les escaliers, accélère un peu','5 min d\'étirements à la fin','Bonus : note une chose belle que tu as vue']},
+ {d:30,t:'Pilates complet',x:'Une vraie pause pour le corps.',s:['Échauffement mobilité : 5 min','Ponts et coquillages : 6 min','Gainage sur genoux et chien-oiseau : 6 min','Cent modifié et roulé de colonne : 6 min','Étirements au sol : 7 min']},
+ {d:30,t:'Sortie famille active',x:'Tout le monde bouge, personne ne s\'ennuie.',s:['Vélo, roller, trottinette ou chasse au trésor au parc','Défi : qui trouve 5 feuilles différentes ?','Course douce jusqu\'à un arbre et retour','Pique-nique ou goûter au retour']},
+ {d:30,t:'Marche + renfo',x:'L\'idéal pour un samedi matin.',s:['20 min de marche active','Sur un banc : 3 fois 10 squats','3 fois 10 pompes inclinées sur le dossier','Étirements : 5 min']}
+];
+const TIERS=[
+ {id:'free',n:'Du temps pour moi (gratuit)',r:[['Une grasse matinée le week-end',0],['Une heure de sieste sans culpabiliser',0],['Une soirée série, plaid et rien d\'autre',0],['Un bain long, porte fermée',0],['Une balade seule avec un podcast',0],['Une corvée que je laisse tomber cette semaine',0]]},
+ {id:'small',n:'Petits plaisirs',r:[['Un café ou un thé en terrasse, seule',4],['Un magazine que j\'aime',5],['Un masque visage ou un gommage',6],['Un vernis d\'une nouvelle couleur',7],['Une bougie parfumée',10]]},
+ {id:'mid',n:'Belles récompenses',r:[['Une place de cinéma rien que pour moi',11],['Un bouquet de fleurs pour moi',15],['Un livre neuf choisi en librairie',18],['Une manucure',25],['Une tenue de sport qui me plaît',30]]},
+ {id:'big',n:'Grands moments',r:[['Une soirée baby-sitter et une sortie entre amies',45],['Un soin en institut',45],['Un massage',50],['De bonnes chaussures de marche',60],['Une journée spa',80]]},
+ {id:'fam',n:'En famille',r:[['Une sortie que je choisis avec les enfants',20],['Ciné en famille',35],['Accrobranche avec les enfants',60]]}
+];
+
+/* ---------- stockage ---------- */
+const LS='mon-equilibre-v1';
+let S={profile:{start:today(),rate:0.5,startKg:null,goalKg:null},weights:{list:[]},wallet:{claimed:[],custom:[],plum:[]},weekly:{list:[]},days:{}};
+try{const c=JSON.parse(localStorage.getItem(LS));if(c&&c.profile)S={...S,...c}}catch(e){}
+S.wallet.plum=S.wallet.plum||[];S.weekly=S.weekly||{list:[]};
+let db=null,uid=null,loaded=false;const pending={},busy={};
+const cache=()=>{try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}};
+const setSync=t=>{$('#sync').textContent=t};
+function docOf(id){if(id==='profile')return S.profile;if(id==='weights')return S.weights;if(id==='wallet')return S.wallet;if(id==='weekly')return S.weekly;return S.days[id.slice(2)]}
+function save(id){cache();pending[id]=JSON.parse(JSON.stringify(docOf(id)));if(loaded)flush(id)}
+async function flush(id){if(busy[id]||!db)return;busy[id]=1;try{while(pending[id]){const o=pending[id];delete pending[id];await db.doc(`data/users/${uid}/${id}`).set({...o,key:id})}setSync('Enregistré')}catch(e){setSync('Enregistrement impossible pour l\'instant, réessaie plus tard')}busy[id]=0}
+function apply(id,v){v={...v};delete v.key;if(id==='profile')S.profile={...S.profile,...v};else if(id==='weights')S.weights={list:v.list||[]};else if(id==='wallet')S.wallet={claimed:v.claimed||[],custom:v.custom||[],plum:v.plum||[]};else if(id==='weekly')S.weekly={list:v.list||[]};else if(id.startsWith('d-'))S.days[id.slice(2)]=v}
+function allIds(){return['profile','weights','wallet','weekly',...Object.keys(S.days).map(k=>'d-'+k)]}
+
+/* ---------- calculs ---------- */
+function day(k=today()){return S.days[k]||(S.days[k]={done:{},swap:{},energy:null,mood:null,joker:false,dur:20,off:0,am:'',pm:''})}
+function pick(cat,k,sw=0){const p=POOL[cat];return p[(Math.floor(rng(k+cat)()*p.length)+sw)%p.length]}
+const nDone=d=>Object.values(d?.done||{}).filter(Boolean).length;
+const dayOK=k=>{const d=S.days[k];return !!d&&(d.joker||nDone(d)>=3)};
+function season(k=today()){const n=Math.max(0,diffDays(S.profile.start||today(),k));const i=Math.floor(n/28);return{i,th:SEASONS[i%SEASONS.length],dn:n%28+1}}
+function points(){let p=0;for(const[k,d]of Object.entries(S.days)){const th=season(k).th.c;for(const c in d.done)if(d.done[c])p+=c===th?2:1}return p}
+function earned(){const r=+S.profile.rate||0;let e=0;for(const d of Object.values(S.days)){const n=nDone(d);e+=n*r+(n===5?r:0)+(+d.bonus||0)}return Math.round(e*100)/100}
+const spent=()=>S.wallet.claimed.reduce((a,c)=>a+(+c.cost||0),0);
+const solde=()=>Math.round((earned()-spent())*100)/100;
+function streak(){let d=new Date();if(!dayOK(key(d)))d=addD(d,-1);let n=0;while(dayOK(key(d))){n++;d=addD(d,-1)}return n}
+function jokersLeft(){const t=new Date(),dow=(t.getDay()+6)%7;let used=0;for(let i=0;i<7;i++){const k=key(addD(t,i-dow));if(S.days[k]?.joker)used++}return Math.max(0,2-used)}
+const monday=(d=new Date())=>addD(d,-((d.getDay()+6)%7));
+const wk=(d=new Date())=>key(monday(d));
+function dayEarn(d){const r=+S.profile.rate||0,n=nDone(d);return n*r+(n===5?r:0)+(+d.bonus||0)}
+function weekEarn(m){let e=0;for(let i=0;i<7;i++){const d=S.days[key(addD(parse(m),i))];if(d)e+=dayEarn(d)}return Math.round(e*100)/100}
+const CLOTHES=['Plus serrés','Pareil','Un peu plus à l\'aise','Nettement plus à l\'aise'];
+const WMORAL=['Difficile','Bof','Correct','Bon','Très bon'];
+function wEntry(){const k=wk();let e=S.weekly.list.find(x=>x.week===k);if(!e){e={week:k,clothes:null,moral:null};S.weekly.list.push(e)}return e}
+function criteria(){const m=monday(),t=new Date();let ok=0,n=0,moods=[];for(let i=0;i<7;i++){const dd=addD(m,i);if(dd>t)break;n++;if(dayOK(key(dd)))ok++}
+ for(let i=0;i<7;i++){const d=S.days[key(addD(t,-i))];if(d?.mood)moods.push(d.mood)}
+ const lastC=[...S.weekly.list].filter(x=>x.clothes!=null).sort((a,b)=>a.week<b.week?-1:1).pop();
+ const avg=moods.length?moods.reduce((a,b)=>a+b,0)/moods.length:null;
+ return{ok,n,clothes:lastC?CLOTHES[lastC.clothes]:null,mood:avg?MOOD[Math.round(avg)-1]:null,moodN:moods.length}}
+const allRewards=()=>[...TIERS.flatMap(t=>t.r.map(([l,c])=>({l,c}))),...S.wallet.custom.map(x=>({l:x.l,c:+x.c||0}))];
+
+/* ---------- rendu ---------- */
+function renderTop(){
+ const now=new Date();
+ $('#date').textContent=now.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'});
+ $('#hello').textContent=now.getHours()<17?'Bonjour, on y va en douceur':'Bonsoir, place au bilan';
+ const s=season();$('#season').textContent=`Saison ${s.i+1} · ${s.th.n} · jour ${s.dn} sur 28`;
+ $('#streak').textContent=streak();
+ const p=points(),lv=Math.floor(p/PER_LVL);
+ $('#level').textContent=LEVELS[Math.min(lv,LEVELS.length-1)]+(lv>=LEVELS.length?' +'+(lv-LEVELS.length+1):'');
+ $('#pts').textContent=`niveau ${lv+1} · ${p} point${p>1?'s':''}`;
+ $('#lvlbar').style.width=(p%PER_LVL)/PER_LVL*100+'%';
+ $('#jok').textContent=jokersLeft();
+ const so=solde();$('#solde').textContent=eur(so);$('#solde2').textContent=eur(so);
+ const goals=allRewards().filter(r=>r.c>so).sort((a,b)=>a.c-b.c);const g=goals[0];
+ $('#next').textContent=g?`Prochaine envie : ${g.l} (${eur(g.c)})`:'Tu peux t\'offrir tout ce qui est sur ta liste';
+ const frac=Math.min(1,so/(g?g.c:Math.max(so,1)));
+ const top=228-172*frac;const r=rng('coins');let c=`<rect x="20" y="${top}" width="160" height="${228-top}" fill="#ffd23f"/>`;
+ for(let i=0;i<26;i++){const x=40+r()*120,y=top+8+r()*(228-top);if(y<226&&frac>0)c+=`<ellipse cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" rx="11" ry="5" fill="#e59a1c" stroke="#1d2433" stroke-width="1.5"/><ellipse cx="${x.toFixed(1)}" cy="${(y-1.5).toFixed(1)}" rx="9" ry="3.5" fill="#ffd977"/>`}
+ $('#coins').innerHTML=c;
+ $('#rateTxt').textContent=eur(S.profile.rate);
+ $('#earned').textContent=`Gagné : ${eur(earned())} · Dépensé pour moi : ${eur(spent())}`;
+}
+let mUid=0;
+function mascotSvg(st,lv=0){
+ const ink='#1d2433',body='#ff6b4a',id='mb'+(mUid++),k=(0.84+0.023*Math.min(lv,7)).toFixed(3);
+ const armsUp=st>=2,L=armsUp?'M48 112 Q22 92 26 62':'M46 124 Q28 138 34 156',R=armsUp?'M152 112 Q178 92 174 62':'M154 124 Q172 138 166 156';
+ const eyes=st===0?'<path d="M68 110 Q80 120 92 110 M108 110 Q120 120 132 110" stroke="'+ink+'" stroke-width="5" fill="none" stroke-linecap="round"/>':st===3?'<path d="M68 114 Q80 100 92 114 M108 114 Q120 100 132 114" stroke="'+ink+'" stroke-width="5" fill="none" stroke-linecap="round"/>':'<ellipse cx="80" cy="108" rx="13" ry="15" fill="#fff" stroke="'+ink+'" stroke-width="3"/><ellipse cx="120" cy="108" rx="13" ry="15" fill="#fff" stroke="'+ink+'" stroke-width="3"/><circle cx="83" cy="111" r="7" fill="'+ink+'"/><circle cx="123" cy="111" r="7" fill="'+ink+'"/><circle cx="86" cy="107" r="2.5" fill="#fff"/><circle cx="126" cy="107" r="2.5" fill="#fff"/>';
+ const mouth=st===0?'<ellipse cx="100" cy="136" rx="5" ry="4" fill="'+ink+'"/>':st===1?'<path d="M88 130 Q100 142 112 130" stroke="'+ink+'" stroke-width="5" fill="none" stroke-linecap="round"/>':'<path d="M84 128 Q100 156 116 128 Z" fill="#7a1f12" stroke="'+ink+'" stroke-width="4" stroke-linejoin="round"/><ellipse cx="100" cy="143" rx="8" ry="5" fill="#ff9fb8"/>';
+ const leaf=(x,y,r)=>`<ellipse cx="${x}" cy="${y}" rx="13" ry="7" fill="#45c26d" stroke="${ink}" stroke-width="3" transform="rotate(${r} ${x} ${y})"/>`;
+ const daisy=(x,y,sc=1)=>{let p='';for(let i=0;i<8;i++)p+=`<ellipse cx="${x}" cy="${y-11*sc}" rx="${5*sc}" ry="${10*sc}" fill="#fff" stroke="${ink}" stroke-width="2.5" transform="rotate(${i*45} ${x} ${y})"/>`;return p+`<circle cx="${x}" cy="${y}" r="${7*sc}" fill="#ffd23f" stroke="${ink}" stroke-width="2.5"/>`};
+ let top;
+ if(lv===0)top='<path d="M100 56 Q98 40 102 28" stroke="#2f9e5b" stroke-width="5" fill="none" stroke-linecap="round"/>'+leaf(88,30,-25)+leaf(114,24,25);
+ else if(lv===1)top='<path d="M100 56 Q96 34 102 12" stroke="#2f9e5b" stroke-width="5" fill="none" stroke-linecap="round"/>'+leaf(87,38,-25)+leaf(114,28,25)+leaf(90,14,-35);
+ else if(lv===2)top='<path d="M100 56 Q97 38 100 24" stroke="#2f9e5b" stroke-width="5" fill="none" stroke-linecap="round"/>'+leaf(86,42,-25)+leaf(114,38,25)+`<ellipse cx="100" cy="16" rx="10" ry="14" fill="#ff9fc4" stroke="${ink}" stroke-width="3"/><path d="M90 24 Q100 32 110 24" stroke="${ink}" stroke-width="3" fill="#45c26d"/>`;
+ else if(lv<7)top='<path d="M100 56 Q97 42 100 30" stroke="#2f9e5b" stroke-width="5" fill="none" stroke-linecap="round"/>'+leaf(86,46,-25)+leaf(114,42,25)+daisy(100,22);
+ else top=daisy(62,74,.7)+daisy(80,60,.7)+daisy(100,55,.8)+daisy(120,60,.7)+daisy(138,74,.7);
+ const cape=lv>=6?`<path d="M58 96 Q24 176 52 196 L148 196 Q176 176 142 96 Z" fill="#3fcfb4" stroke="${ink}" stroke-width="4" stroke-linejoin="round"/>`:'';
+ const scarf=lv>=4?`<rect x="30" y="152" width="140" height="18" fill="#6cb8ff" stroke="${ink}" stroke-width="3"/>`:'';
+ const scarfEnd=lv>=4?`<rect x="118" y="160" width="18" height="34" rx="6" fill="#6cb8ff" stroke="${ink}" stroke-width="3" transform="rotate(12 127 160)"/>`:'';
+ const glasses=lv>=5?`<rect x="66" y="72" width="28" height="16" rx="7" fill="${ink}"/><rect x="106" y="72" width="28" height="16" rx="7" fill="${ink}"/><path d="M94 79 L106 79" stroke="${ink}" stroke-width="4"/><rect x="70" y="75" width="9" height="4" rx="2" fill="#fff" opacity=".6"/>`:'';
+ const z=st===0?'<text x="150" y="56" font-family="Fredoka,sans-serif" font-weight="700" font-size="22" fill="'+ink+'">z</text><text x="166" y="38" font-family="Fredoka,sans-serif" font-weight="700" font-size="16" fill="'+ink+'">z</text>':'';
+ return`<svg viewBox="0 0 200 210" aria-hidden="true"><defs><clipPath id="${id}"><circle cx="100" cy="120" r="64"/></clipPath></defs>
+<ellipse cx="100" cy="200" rx="56" ry="8" fill="${ink}" opacity=".18"/><g transform="translate(100 200) scale(${k}) translate(-100 -200)">${cape}
+<path d="${L}" stroke="${ink}" stroke-width="18" fill="none" stroke-linecap="round"/><path d="${L}" stroke="${body}" stroke-width="11" fill="none" stroke-linecap="round"/>
+<path d="${R}" stroke="${ink}" stroke-width="18" fill="none" stroke-linecap="round"/><path d="${R}" stroke="${body}" stroke-width="11" fill="none" stroke-linecap="round"/>
+<ellipse cx="78" cy="190" rx="18" ry="10" fill="#e2502f" stroke="${ink}" stroke-width="4"/><ellipse cx="122" cy="190" rx="18" ry="10" fill="#e2502f" stroke="${ink}" stroke-width="4"/>
+${lv<7?top:''}<circle cx="100" cy="120" r="64" fill="${body}"/>
+<g clip-path="url(#${id})"><circle cx="128" cy="150" r="60" fill="#e2502f" opacity=".55"/><ellipse cx="100" cy="150" rx="34" ry="26" fill="#ffa184"/>${scarf}</g>
+<circle cx="100" cy="120" r="64" fill="none" stroke="${ink}" stroke-width="4"/>${scarfEnd}
+<ellipse cx="70" cy="84" rx="16" ry="9" fill="#fff" opacity=".45" transform="rotate(-35 70 84)"/>
+<circle cx="64" cy="128" r="8" fill="#ff9fb8"/><circle cx="136" cy="128" r="8" fill="#ff9fb8"/>${eyes}${mouth}${glasses}${lv>=7?top:''}${z}</g></svg>`}
+const MSG=[["Zzz… On commence par un grand verre d'eau ?","Je dors encore… un petit défi pour me réveiller ?","Un seul défi et j'ouvre un œil !"],["C'est parti ! Chaque petit pas compte.","Joli début, on continue tranquille ?","Tu vois, ce n'était pas si dur !"],["Plus que quelques défis et c'est la fête !","J'entends les pièces tomber dans le bocal !","La journée compte déjà pour ta série !"],["Journée parfaite ! Je danse pour toi !","5 sur 5, championne !","On danse ! Ta surprise t'attend ce soir."]];
+const JOKES=[["Que fait une fraise sur un cheval ?","Tagada, tagada !"],["Qu'est-ce qu'un yaourt dans la forêt ?","Un yaourt nature."],["Que dit une carotte à une autre carotte ?","Rien, les carottes ne parlent pas."],["Pourquoi les plongeurs plongent-ils en arrière ?","Parce que sinon ils tombent dans le bateau."],["Quel est le fruit préféré des profs ?","Les dattes… d'examen !"],["Pourquoi le livre de maths est-il triste ?","Parce qu'il a trop de problèmes."],["Comment appelle-t-on un boomerang qui ne revient pas ?","Un bout de bois."],["Que dit un oignon quand il se cogne ?","Aïe."],["Quel est le comble pour un jardinier ?","Raconter des salades."],["Quel est le comble pour un électricien ?","Ne pas être au courant."],["Pourquoi les canards sont-ils toujours à l'heure ?","Parce qu'ils sont dans l'étang."],["Que dit une noisette quand elle tombe à l'eau ?","Je me noix !"],["Que dit le zéro au huit ?","Jolie ceinture !"],["Pourquoi la tomate rougit-elle ?","Parce qu'elle a vu la salade se déshabiller."],["Que dit une pomme qui a trop fait de sport ?","Je suis en compote."],["Comment s'appelle le cousin végétarien de Bruce Lee ?","Brocco Lee."],["Qu'est-ce qui fait « oh, oh, oh » ?","Le Père Noël qui marche à reculons."],["Que dit une goutte d'eau à une autre goutte d'eau ?","On se retrouve à la mer !"],["Pourquoi la gourde est-elle toujours de bonne humeur ?","Elle voit toujours le verre à moitié plein."],["Quel est le sport préféré des insectes ?","Le cricket."],["Que dit un escargot sur le dos d'une tortue ?","Wiiiiiiii !"],["Pourquoi les squelettes ne se battent-ils jamais ?","Ils n'ont pas de tripes."],["Quelle est la danse préférée des tomates ?","La salsa."],["Comment appelle-t-on un chien qui fait du yoga ?","Un chien tête en bas."],["Comment appelle-t-on une chaussure de sport qui fait des blagues ?","Une basket-farce."],["Pourquoi l'oreiller est-il ton meilleur ami ?","Il est toujours là quand tu tombes de fatigue."],["Qu'est-ce qu'un canif ?","Un petit fien."],["Pourquoi les poissons n'aiment pas l'ordinateur ?","À cause du net."],["Qu'est-ce qui est jaune et qui attend ?","Jonathan."],["Que dit une graine qui veut grandir ?","Je vais tout donner, j'ai la pêche… enfin, la pousse !"],["Comment appelle-t-on un chat tombé dans un pot de peinture à Noël ?","Un chat-peint de Noël."],["Pourquoi Pépite ne fait jamais de régime ?","Parce qu'elle préfère pousser à son rythme !"]];
+const FUN=['Fais ta plus belle grimace dans le miroir.','Chante sous la douche à tue-tête.','Danse 1 minute sur la chanson préférée d\'un de tes enfants.','Envoie un compliment à quelqu\'un aujourd\'hui.','Marche comme un pingouin jusqu\'à la cuisine.','Fais un câlin de 20 secondes, c\'est bon pour le moral.','Raconte une blague nulle à quelqu\'un et observe sa tête.','Prends-toi en photo avec ton plus beau sourire.'];
+const COMPL=['Tu gères trois enfants, deux boulots et tes défis : respect.','Pépite est fière de toi, et elle n\'est pas du genre à mentir.','Tu avances à ton rythme, et c\'est le bon.','Tu as le droit d\'être fière de toi aujourd\'hui.','La régularité, c\'est toi. Pépite prend des notes.'];
+const rnd=a=>a[Math.floor(Math.random()*a.length)];
+let msgI=0,lastSt=-1,lastLv=-1,jokeT=null,clicks=0;
+function mState(){const d=day(),n=nDone(d);return n===5?3:n>=3?2:n>=1?1:0}
+function renderMascot(force){const st=mState(),d=day(),b=$('#pepite'),lv=lvlOf();if(st!==lastSt||lv!==lastLv||force){b.innerHTML=mascotSvg(st,lv);b.className='st'+st;lastSt=st;lastLv=lv;msgI=Math.floor(Math.random()*3)}
+ $('#pname').textContent='Pépite · '+LEVELS[lv];if(jokeT)return;
+ $('#bubble').textContent=d.joker&&st<2?'Joker activé : aujourd\'hui on se repose, sans culpabiliser.':MSG[st][msgI%3]}
+const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function burst(x,y,n=22){if(calm)return;for(let i=0;i<n;i++){const e=document.createElement('i');e.className='cf';e.style.cssText=`left:${x}px;top:${y}px;background:${PAL[i%PAL.length]}`;document.body.appendChild(e);const a=Math.random()*Math.PI*2,v=50+Math.random()*130;e.animate([{transform:'translate(0,0) rotate(0deg)',opacity:1},{transform:`translate(${Math.cos(a)*v}px,${Math.sin(a)*v+90}px) rotate(${Math.random()*720}deg)`,opacity:0}],{duration:900+Math.random()*600,easing:'cubic-bezier(.2,.7,.3,1)'}).onfinish=()=>e.remove()}}
+function floatTxt(x,y,t){if(calm)return;const e=document.createElement('b');e.className='ft';e.textContent=t;e.style.cssText=`left:${x}px;top:${y}px`;document.body.appendChild(e);e.animate([{transform:'translate(-50%,0)',opacity:1},{transform:'translate(-50%,-70px)',opacity:0}],{duration:1200,easing:'ease-out'}).onfinish=()=>e.remove()}
+function hop(){const b=$('#pepite');if(b.classList.contains('st3'))return;b.classList.remove('hop');void b.offsetWidth;b.classList.add('hop')}
+const tickSvg='<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+function renderToday(){
+ const k=today(),d=day(k),th=season().th.c;
+ $('#themeNote').textContent=`Thème de la saison : ${SEASONS.find(s=>s.c===th).n}. Ce défi compte double en points.`;
+ $('#defis').innerHTML=CATS.map(c=>{const on=!!d.done[c.id];return`<li class="${on?'done':''}" style="--c:${c.c}"><button class="tick" data-c="${c.id}" aria-pressed="${on}" aria-label="Valider">${tickSvg}</button><div class="dtxt">${esc(pick(c.id,k,d.swap[c.id]||0))}<small>${c.n}${c.id===th?' <em>×2</em>':''}</small></div><button class="swap" data-s="${c.id}">Autre idée</button></li>`}).join('');
+ const n=nDone(d),r=+S.profile.rate||0;
+ $('#prog').textContent=`${n} sur 5 · +${eur(n*r+(n===5?r:0))} aujourd'hui`;
+ if(n===5){const fr=TIERS[0].r.concat(TIERS[1].r);const x=fr[Math.floor(rng(k+'sur')()*fr.length)];$('#surprise').innerHTML=`<div class="surprise">Journée complète, bonus de ${esc(eur(r))} ! Ta surprise de ce soir :<strong>${esc(x[0])}</strong></div>`}else $('#surprise').innerHTML='';
+ const chestSvg='<svg viewBox="0 0 80 64" aria-hidden="true"><rect x="8" y="26" width="64" height="34" rx="6" fill="#ff6b4a" stroke="#ffd23f" stroke-width="4"/><path d="M8 30 Q8 6 40 6 Q72 6 72 30 Z" fill="#ff8a6b" stroke="#ffd23f" stroke-width="4"/><rect x="34" y="24" width="12" height="16" rx="3" fill="#ffd23f"/><path d="M8 30 H72" stroke="#ffd23f" stroke-width="4"/></svg>';
+ $('#chest').innerHTML=d.chest?`<div class="opened"><span class="mut small">Coffre du jour · ${esc(d.chest.type)}</span><strong>${esc(d.chest.text)}</strong></div>`:n>=3?`<button class="chestBtn">${chestSvg}<span>Un coffre surprise est apparu ! Clique pour l'ouvrir.</span></button>`:`<p class="mut small">Un coffre surprise apparaît à partir de 3 défis…</p>`;
+ $('#energy').innerHTML=ENERGY.map((t,i)=>`<button data-e="${i+1}" aria-pressed="${d.energy===i+1}">${t}</button>`).join('');
+ $('#mood').innerHTML=MOOD.map((t,i)=>`<button data-m="${i+1}" aria-pressed="${d.mood===i+1}">${t}</button>`).join('');
+ const jl=jokersLeft();$('#joker').textContent=d.joker?'Joker utilisé aujourd\'hui (annuler)':`Utiliser un joker (${jl} restant${jl>1?'s':''})`;
+ $('#joker').disabled=!d.joker&&jl===0;
+ $('#dur').innerHTML=[10,20,30].map(m=>`<button data-d="${m}" aria-pressed="${d.dur===m}">${m} min</button>`).join('');
+ const sp=sport(k,d);$('#spT').textContent=sp.t;$('#spD').textContent=sp.x;$('#spS').innerHTML=sp.s.map(s=>`<li>${esc(s)}</li>`).join('');
+}
+function sport(k,d){const l=SPORT.filter(s=>s.d===d.dur);return l[(Math.floor(rng(k+'sp')()*l.length)+(d.off||0))%l.length]}
+function renderCoach(){const d=day();$('#lastAM').textContent=d.am||'';$('#lastPM').textContent=d.pm||'';if(!d.am&&!d.pm)$('#lastAM').textContent='Pas encore de message aujourd\'hui.'}
+function renderRewards(){
+ const so=solde();
+ const pm=key(addD(monday(),-7)),cur=wk();
+ const paid=w=>S.wallet.plum.some(x=>x.week===w);
+ const target=!paid(pm)&&weekEarn(pm)>0?pm:cur;
+ const amt=weekEarn(target);
+ $('#plumWeek').textContent=eur(amt);
+ $('#plumInfo').textContent=`Semaine du ${parse(target).toLocaleDateString('fr-FR',{day:'numeric',month:'long'})}`+(paid(target)?' · déjà versée':'');
+ $('#plumDone').disabled=paid(target)||!amt;$('#plumDone').dataset.w=target;$('#plumDone').dataset.a=amt;
+ const tot=S.wallet.plum.reduce((a,x)=>a+(+x.amount||0),0);
+ $('#plumTot').textContent=tot?`Total déjà mis de côté dans Plum : ${eur(tot)}`:'';
+ const block=(n,list,custom)=>`<h3 class="tier">${esc(n)}</h3><div class="rw">${list.map((x,i)=>`<div><b>${esc(x.l)}</b><span>${x.c?esc(eur(x.c)):'Gratuit'}</span><button data-buy="${esc(x.l)}" data-cost="${x.c}" ${x.c>so?'disabled':''}>${x.c?'Je me l\'offre':'Je me l\'accorde'}</button>${custom?`<button class="swap" data-del="${i}">Retirer</button>`:''}</div>`).join('')}</div>`;
+ $('#tiers').innerHTML=TIERS.map(t=>block(t.n,t.r.map(([l,c])=>({l,c})))).join('')+(S.wallet.custom.length?block('Mes idées',S.wallet.custom.map(x=>({l:x.l,c:+x.c||0})),true):'');
+ const h=[...S.wallet.claimed].reverse();
+ $('#hist').innerHTML=h.length?h.map(c=>`<li>${esc(parse(c.date).toLocaleDateString('fr-FR',{day:'numeric',month:'short'}))} · ${esc(c.label)} ${c.cost?'· '+esc(eur(c.cost)):''}</li>`).join(''):'<li class="mut">Rien encore : ta première récompense t\'attend.</li>';
+}
+const BADGES=[
+ ['Premier pas','1er défi validé',()=>points()>=1],
+ ['Journée parfaite','5 défis en un jour',()=>perfect()>=1],
+ ['Trois de suite','3 jours de série',()=>bestStreak()>=3],
+ ['Semaine en or','7 jours de série',()=>bestStreak()>=7],
+ ['Poisson dans l\'eau','10 défis hydratation',()=>catCount('eau')>=10],
+ ['Danseuse étoile','10 défis bouger',()=>catCount('bouger')>=10],
+ ['Marmotte heureuse','10 défis sommeil',()=>catCount('sommeil')>=10],
+ ['Assiette arc-en-ciel','10 défis assiette',()=>catCount('assiette')>=10],
+ ['Reine du moi','10 moments pour moi',()=>catCount('moi')>=10],
+ ['Sur la balance','1re pesée',()=>S.weights.list.length>=1],
+ ['Je me fais plaisir','1re récompense',()=>S.wallet.claimed.length>=1],
+ ['Petite épargnante','1er virement Plum',()=>S.wallet.plum.length>=1],
+ ['Parfaite × 10','10 journées parfaites',()=>perfect()>=10],
+ ['Mois complet','28 jours de série',()=>bestStreak()>=28],
+ ['Cagnotte 50 €','50 € gagnés',()=>earned()>=50],
+ ['Lève-tôt','Un défi validé avant 8 h',()=>tsAny(h=>h<8),1],
+ ['Oiseau de nuit','Un défi validé après 22 h',()=>tsAny(h=>h>=22),1],
+ ['Fan de Pépite','Pépite chatouillée 20 fois',()=>(+S.profile.pokes||0)>=20,1],
+ ['Chasseuse de coffres','10 coffres ouverts',()=>Object.values(S.days).filter(d=>d.chest).length>=10,1]
+];
+const tsAny=f=>Object.values(S.days).some(d=>Object.values(d.t||{}).some(t=>f(new Date(t).getHours())));
+const perfect=()=>Object.values(S.days).filter(d=>nDone(d)===5).length;
+const catCount=c=>Object.values(S.days).filter(d=>d.done?.[c]).length;
+function bestStreak(){const ks=Object.keys(S.days).sort();if(!ks.length)return 0;let best=0,cur=0,d=parse(ks[0]);const end=new Date();while(d<=end){if(dayOK(key(d))){cur++;best=Math.max(best,cur)}else cur=0;d=addD(d,1)}return best}
+function sticker(i,on){const c=on?PAL[i%PAL.length]:'#c9d0d3',r=(i*37%15)-7;let pts='';for(let k=0;k<10;k++){const a=Math.PI/5*k-Math.PI/2,R=k%2?13:28;pts+=(50+R*Math.cos(a)).toFixed(1)+','+(48+R*Math.sin(a)).toFixed(1)+' '}
+ return`<svg viewBox="0 0 100 100" aria-hidden="true" style="transform:rotate(${r}deg)"><circle cx="50" cy="52" r="44" fill="#1d2433" opacity=".15"/><circle cx="50" cy="48" r="44" fill="#fff" stroke="#1d2433" stroke-width="3"/><circle cx="50" cy="48" r="36" fill="${c}"/>${on?`<polygon points="${pts}" fill="#fff" stroke="#1d2433" stroke-width="3" stroke-linejoin="round"/><circle cx="43" cy="46" r="2.6" fill="#1d2433"/><circle cx="57" cy="46" r="2.6" fill="#1d2433"/><path d="M44 53 Q50 58 56 53" stroke="#1d2433" stroke-width="2.5" fill="none" stroke-linecap="round"/>`:`<text x="50" y="62" text-anchor="middle" font-size="38" font-weight="700" fill="#fff" font-family="Fredoka,sans-serif">?</text>`}</svg>`}
+function renderStickers(){let n=0;$('#stk').innerHTML=BADGES.map(([t,h,f,sec],i)=>{const on=!!f();n+=on;return`<div class="${on?'':'off'}">${sticker(i,on)}<span>${on||!sec?esc(t):'Secret'}</span><small>${on||!sec?esc(h):'Surprise…'}</small></div>`}).join('');$('#stkN').textContent=`${n} sur ${BADGES.length}`;
+ const p=points(),lv=lvlOf();$('#evo').innerHTML=LEVELS.map((t,i)=>`<div class="${i===lv?'now':i>lv?'lock':''}">${i>lv+1?'<svg viewBox="0 0 200 210" aria-hidden="true"><circle cx="100" cy="120" r="64" fill="none" stroke="currentColor" stroke-width="5" stroke-dasharray="14 10" opacity=".4"/><text x="100" y="142" text-anchor="middle" font-size="64" font-weight="700" font-family="Fredoka,sans-serif" fill="currentColor" opacity=".4">?</text></svg>':mascotSvg(1,i)}<span>${i>lv+1?'Mystère':esc(t)}</span><small>${i<=lv?(i===lv?'maintenant':'atteint'):`à ${i*PER_LVL} points`}</small></div>`).join('');
+ $('#evoN').textContent=lv<LEVELS.length-1?`prochaine évolution dans ${(lv+1)*PER_LVL-p} points`:'évolution complète !'}
+function renderSuivi(){
+ renderStickers();
+ const c=criteria(),we=S.weekly.list.find(x=>x.week===wk())||{};
+ $('#crit').innerHTML=`<div style="--c:#ffd23f"><span>Régularité cette semaine</span><strong>${c.ok} jour${c.ok>1?'s':''} sur ${c.n}</strong><span>${streak()} jours de série</span></div><div style="--c:#ff9fc4"><span>Mes vêtements</span><strong>${esc(c.clothes||'À noter')}</strong><span>ressenti de la semaine</span></div><div style="--c:#6cb8ff"><span>Mon moral</span><strong>${esc(c.mood||'À noter')}</strong><span>${c.moodN?'moyenne des humeurs du soir, 7 jours':'note ton humeur chaque soir'}</span></div>`;
+ $('#clothes').innerHTML=CLOTHES.map((t,i)=>`<button data-cl="${i}" aria-pressed="${we.clothes===i}">${esc(t)}</button>`).join('');
+ $('#wmoral').innerHTML=WMORAL.map((t,i)=>`<button data-wm="${i+1}" aria-pressed="${we.moral===i+1}">${esc(t)}</button>`).join('');
+ const w=[...S.weights.list].sort((a,b)=>a.date<b.date?-1:1);
+ const last=w[w.length-1],st=+S.profile.startKg||(w[0]&&w[0].kg),go=+S.profile.goalKg;
+ $('#wTitle').textContent=last&&st?(st-last.kg>0?`${(st-last.kg).toFixed(1).replace('.',',')} kg en moins depuis le départ`:'Mon évolution, pas à pas'):'Mon évolution';
+ $('#wList').innerHTML=w.slice(-6).reverse().map(x=>`<li>${esc(parse(x.date).toLocaleDateString('fr-FR',{day:'numeric',month:'short'}))} · ${esc(String(x.kg).replace('.',','))} kg${x.waist?' · '+esc(String(x.waist).replace('.',','))+' cm':''}${go?` · encore ${esc(Math.max(0,x.kg-go).toFixed(1).replace('.',','))} kg`:''}</li>`).join('');
+ drawChart();
+ const t=new Date(),dow=(t.getDay()+6)%7,start=addD(t,-dow-21);
+ let h='';for(let i=0;i<28;i++){const dd=addD(start,i),k=key(dd),d=S.days[k],n=nDone(d),fut=dd>t;
+  const a=d?.joker?.35:n/5;h+=`<i title="${k}" style="${fut?'opacity:.35':''};${a?`background:color-mix(in srgb,var(--acc) ${Math.round(a*100)}%,var(--card))`:''}">${d?.joker?'J':dd.getDate()}</i>`}
+ $('#heat').innerHTML=h;
+ const f=(id,v)=>{const e=$(id);if(document.activeElement!==e)e.value=v??''};
+ f('#sKg',S.profile.startKg);f('#gKg',S.profile.goalKg);f('#rate',S.profile.rate);f('#sDate',S.profile.start);
+}
+function drawChart(){
+ const svg=$('#chart'),W=svg.clientWidth||600,H=240,P={l:40,r:16,t:16,b:28};
+ const w=[...S.weights.list].sort((a,b)=>a.date<b.date?-1:1),go=+S.profile.goalKg;
+ const ink=getComputedStyle(document.body).color;
+ if(!w.length){svg.innerHTML=`<text x="${W/2}" y="${H/2}" text-anchor="middle" fill="${ink}" opacity=".6" font-size="15">Ta première pesée apparaîtra ici</text>`;return}
+ const vals=w.map(x=>+x.kg).concat(go?[go]:[]);let lo=Math.floor(Math.min(...vals)-1),hi=Math.ceil(Math.max(...vals)+1);
+ const t0=parse(w[0].date).getTime(),t1=Math.max(parse(w[w.length-1].date).getTime(),t0+7*864e5);
+ const X=d=>P.l+(parse(d).getTime()-t0)/(t1-t0)*(W-P.l-P.r),Y=v=>P.t+(hi-v)/(hi-lo)*(H-P.t-P.b);
+ let s='';for(let v=lo;v<=hi;v+=Math.max(1,Math.round((hi-lo)/4)))s+=`<line x1="${P.l}" x2="${W-P.r}" y1="${Y(v)}" y2="${Y(v)}" stroke="${ink}" stroke-opacity=".1"/><text x="${P.l-6}" y="${Y(v)+4}" text-anchor="end" font-size="12" fill="${ink}" opacity=".6">${v}</text>`;
+ if(go)s+=`<line x1="${P.l}" x2="${W-P.r}" y1="${Y(go)}" y2="${Y(go)}" stroke="#ff7a59" stroke-dasharray="6 5" stroke-width="2"/><text x="${W-P.r}" y="${Y(go)-6}" text-anchor="end" font-size="13" font-weight="800" fill="#ff7a59">objectif ${go}</text>`;
+ s+=`<polyline fill="none" stroke="${ink}" stroke-width="3" stroke-linejoin="round" points="${w.map(x=>X(x.date).toFixed(1)+','+Y(+x.kg).toFixed(1)).join(' ')}"/>`;
+ s+=w.map(x=>`<circle cx="${X(x.date).toFixed(1)}" cy="${Y(+x.kg).toFixed(1)}" r="5" fill="#ffc44d" stroke="${ink}" stroke-width="2"/>`).join('');
+ s+=`<text x="${P.l}" y="${H-6}" font-size="12" fill="${ink}" opacity=".6">${parse(w[0].date).toLocaleDateString('fr-FR',{day:'numeric',month:'short'})}</text>`;
+ if(w.length>1)s+=`<text x="${W-P.r}" y="${H-6}" text-anchor="end" font-size="12" fill="${ink}" opacity=".6">${parse(w[w.length-1].date).toLocaleDateString('fr-FR',{day:'numeric',month:'short'})}</text>`;
+ svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.innerHTML=s;
+}
+const chartRO=new ResizeObserver(()=>drawChart());chartRO.observe($('#chart'));
+function render(){renderMascot();renderTop();renderToday();renderCoach();renderRewards();renderSuivi()}
+
+/* ---------- vues ---------- */
+const VIEWS=['aujourdhui','coach','recompenses','suivi'];
+function route(){const v=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'aujourdhui';VIEWS.forEach(x=>{$('#v-'+x).classList.toggle('on',x===v);document.querySelector(`nav a[href="#${x}"]`).setAttribute('aria-current',x===v?'page':'false')});render()}
+addEventListener('hashchange',route);
+
+/* ---------- actions ---------- */
+const dk=()=>'d-'+today();
+$('#defis').addEventListener('click',e=>{const t=e.target.closest('.tick'),s=e.target.closest('.swap'),d=day();
+ if(t){const lv0=lvlOf();const on=!d.done[t.dataset.c];d.done[t.dataset.c]=on;if(on){d.t=d.t||{};d.t[t.dataset.c]=Date.now()}save(dk());const r=t.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2;renderTop();renderToday();renderMascot();
+  if(on){burst(x,y);floatTxt(x,y-10,'+'+eur(+S.profile.rate||0));hop();if(nDone(d)===5){const m=$('#pepite').getBoundingClientRect();setTimeout(()=>{burst(m.left+m.width/2,m.top+m.height/3,70);burst(x,y,40)},250)}
+   if(lvlOf()>lv0)levelUp()}}
+ if(s){d.swap[s.dataset.s]=(d.swap[s.dataset.s]||0)+1;save(dk());renderToday()}});
+$('#energy').addEventListener('click',e=>{const b=e.target.closest('[data-e]');if(!b)return;const d=day();d.energy=d.energy===+b.dataset.e?null:+b.dataset.e;save(dk());renderToday()});
+$('#mood').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(!b)return;const d=day();d.mood=d.mood===+b.dataset.m?null:+b.dataset.m;save(dk());renderToday()});
+$('#joker').addEventListener('click',()=>{const d=day();d.joker=!d.joker;save(dk());renderTop();renderToday();renderMascot()});
+function say(t){clearTimeout(jokeT);jokeT=null;$('#bubble').textContent=t}
+function joke(){const[q,a]=rnd(JOKES);say(q);jokeT=setTimeout(()=>{$('#bubble').textContent=a+' (oui, elle est nulle)';jokeT=setTimeout(()=>{jokeT=null},6000)},2600)}
+function levelUp(){const lv=lvlOf(),m=$('#pepite').getBoundingClientRect();renderMascot(true);say(`J'ai évolué ! Je suis maintenant : ${LEVELS[lv]}. Merci à toi !`);jokeT=setTimeout(()=>{jokeT=null},7000);setTimeout(()=>{burst(m.left+m.width/2,m.top+m.height/2,90)},300)}
+$('#pepite').addEventListener('click',()=>{clicks++;S.profile.pokes=(+S.profile.pokes||0)+1;save('profile');hop();const m=$('#pepite').getBoundingClientRect();burst(m.left+m.width/2,m.top+m.height/3,10);
+ if(clicks%2){joke()}else{clearTimeout(jokeT);jokeT=null;msgI++;renderMascot()}
+ if(S.profile.pokes===20)renderStickers()});
+$('#chest').addEventListener('click',e=>{if(!e.target.closest('.chestBtn'))return;const d=day();if(d.chest)return;const r=Math.random();let c;
+ if(r<.3){d.bonus=0.3;c={type:'Pièce dorée',text:`+${eur(0.3)} dans ta cagnotte, cadeau de Pépite !`}}
+ else if(r<.6){const[q,a]=rnd(JOKES);c={type:'Blague nulle',text:`${q} ${a}`}}
+ else if(r<.8)c={type:'Mini-défi rigolo',text:rnd(FUN)};else c={type:'Message de Pépite',text:rnd(COMPL)};
+ d.chest=c;save(dk());const b=e.target.closest('.chestBtn').getBoundingClientRect();burst(b.left+40,b.top+b.height/2,50);renderTop();renderToday()});
+$('#dur').addEventListener('click',e=>{const b=e.target.closest('[data-d]');if(!b)return;const d=day();d.dur=+b.dataset.d;d.off=0;$('#ctime').value=b.dataset.d;save(dk());renderToday()});
+$('#spN').addEventListener('click',()=>{const d=day();d.off=(d.off||0)+1;save(dk());renderToday()});
+$('#tiers').addEventListener('click',e=>{const b=e.target.closest('[data-buy]'),x=e.target.closest('[data-del]');
+ if(b&&!b.disabled){const c=+b.dataset.cost||0;if(c>solde())return;S.wallet.claimed.push({date:today(),label:b.dataset.buy,cost:c,at:Date.now()});save('wallet');renderTop();renderRewards();burst(innerWidth/2,innerHeight/3,60);$('#drawOut').textContent=`Bravo, tu l'as bien mérité : ${b.dataset.buy}. Profite, sans culpabiliser.`}
+ if(x){S.wallet.custom.splice(+x.dataset.del,1);save('wallet');renderTop();renderRewards()}});
+$('#plumDone').addEventListener('click',e=>{const w=e.currentTarget.dataset.w,a=+e.currentTarget.dataset.a;if(!w||!a||S.wallet.plum.some(x=>x.week===w))return;S.wallet.plum.push({week:w,amount:a,at:Date.now()});save('wallet');renderRewards()});
+$('#clothes').addEventListener('click',e=>{const b=e.target.closest('[data-cl]');if(!b)return;const w=wEntry();w.clothes=w.clothes===+b.dataset.cl?null:+b.dataset.cl;save('weekly');renderSuivi()});
+$('#wmoral').addEventListener('click',e=>{const b=e.target.closest('[data-wm]');if(!b)return;const w=wEntry();w.moral=w.moral===+b.dataset.wm?null:+b.dataset.wm;save('weekly');renderSuivi()});
+$('#rwAdd').addEventListener('click',()=>{const l=$('#rwL').value.trim(),c=Math.max(0,+$('#rwC').value||0);if(!l)return $('#rwL').focus();S.wallet.custom.push({l,c});$('#rwL').value='';$('#rwC').value='';save('wallet');renderTop();renderRewards()});
+$('#draw').addEventListener('click',()=>{const so=solde(),ok=allRewards().filter(r=>r.c<=so);const x=ok[Math.floor(Math.random()*ok.length)];$('#drawOut').textContent=x?`${x.l}${x.c?' · '+eur(x.c):' · gratuit'}`:''});
+$('#kgSave').addEventListener('click',()=>{const kg=+String($('#kg').value).replace(',','.');if(!(kg>20&&kg<400))return $('#kg').focus();const waist=+String($('#waist').value).replace(',','.')||null;const k=today();S.weights.list=S.weights.list.filter(x=>x.date!==k);S.weights.list.push({date:k,kg,waist,at:Date.now()});if(!S.profile.startKg){S.profile.startKg=kg;save('profile')}save('weights');$('#kg').value='';$('#waist').value='';renderSuivi()});
+const setP=(id,f,conv)=>$(id).addEventListener('change',e=>{const v=conv(e.target.value);S.profile[f]=v;save('profile');render()});
+const num=v=>v===''?null:+String(v).replace(',','.');
+setP('#sKg','startKg',num);setP('#gKg','goalKg',num);setP('#rate','rate',v=>Math.max(0,num(v)||0));setP('#sDate','start',v=>v||today());
+$('#copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(JSON.stringify(S,null,1));$('#copyMsg').textContent='Copié. Colle-le dans un fichier ou une note pour le garder.'}catch(e){$('#copyMsg').textContent='Copie refusée par le navigateur.'}});
+
+/* ---------- coach maison ---------- */
+const AMOPEN=[["Doucement ce matin : aujourd'hui, le minimum compte déjà.","Fatigue en vue, alors on fait léger et on est fière quand même.","Petite batterie ? On vise 3 défis, pas 5, et c'est très bien."],["Énergie moyenne, journée normale : on avance tranquillement.","Ça va, et ça suffit pour faire de belles choses aujourd'hui.","Journée ordinaire, défis ordinaires, fierté extraordinaire."],["Tu es en forme : profitons-en sans tout donner d'un coup.","Belle énergie ce matin ! On en garde un peu pour ce soir.","En forme et au top : c'est le jour parfait pour viser 5 sur 5."]];
+const KIDS=["Avec les enfants : transforme le défi bouger en jeu, ils adorent qu'on bouge avec eux.","Les enfants sont là : la danse dans le salon ou une balade comptent double pour le moral.","Avec la tribu, garde les défis courts et place ton moment pour toi au coucher."];
+const NOKIDS=["Sans les enfants aujourd'hui : c'est le bon jour pour une séance plus longue.","Journée sans enfants : offre-toi un vrai moment pour toi, sans culpabiliser.","Profite du calme pour préparer quelques repas simples à l'avance."];
+const TIPS=["Remplis ta gourde ce soir et pose-la à côté de tes clés.","Prépare ta tenue de sport près du lit pour demain.","Coupe des légumes en bâtonnets pour le goûter de demain.","Choisis dès ce soir ton moment pour toi de demain.","Mets ton téléphone hors de la chambre pour mieux dormir.","Note dans ta tête une seule petite victoire de demain."];
+const MEALS=["Omelette aux courgettes, riz complet et une salade verte.","Lentilles corail en 15 minutes avec lait de coco, carottes et cumin.","Pâtes complètes, thon, tomates cerises et basilic.","Wraps au poulet, crudités et fromage blanc aux herbes.","Soupe de légumes maison et une tartine de pain complet au fromage.","Poêlée de pois chiches, poivrons, oignons et épices, avec du boulgour.","Saumon au four, pommes de terre vapeur et haricots verts.","Salade de quinoa, maïs, haricots rouges et avocat.","Œufs cocotte aux épinards et une tranche de pain complet.","Riz sauté aux légumes surgelés et œuf brouillé, prêt en 10 minutes."];
+const PMWIN=[["Aujourd'hui était difficile, et tu es quand même venue faire ton bilan : c'est ça, la régularité.","Zéro défi ? Demain est une nouvelle page. Pépite ne juge jamais."],["Un ou deux défis, c'est déjà un pas. Les petites habitudes finissent par changer les vêtements et le moral.","Tu as fait ta part aujourd'hui, même petite. On garde le rythme."],["3 défis ou plus : la journée compte pour ta série ! Ta régularité, c'est ton super-pouvoir.","Belle journée validée. Ton corps et ton moral te disent merci."],["5 sur 5 ! Journée parfaite. Pépite danse encore dans le bocal.","Journée parfaite : tu peux être vraiment fière de toi ce soir."]];
+const MOODW=["Ton humeur était basse : sois douce avec toi ce soir, un thé et au lit.","Humeur bof : c'est normal certains jours, ça passera.","","Bonne humeur ce soir : note ce qui l'a rendue possible.","Super humeur ! Garde ce souvenir pour les jours plus gris."];
+function coach(kind){const k=today(),d=day(k),n=nDone(d),c=criteria();let t;
+ if(kind==='am'){const e=d.energy||3,g=e<=2?0:e===3?1:2,min=e<=2?10:+$('#ctime').value;
+  if(d.dur!==min){d.dur=min;d.off=0}const sp=sport(k,d);
+  const todo=CATS.filter(x=>!d.done[x.id]).map(x=>pick(x.id,k,d.swap[x.id]||0).toLowerCase());
+  t=[rnd(AMOPEN[g]),d.energy?'':'(Note ton énergie dans Aujourd\'hui pour un plan plus juste.)',$('#ckids').value==='oui'?rnd(KIDS):rnd(NOKIDS),todo.length?`Au programme : ${todo.slice(0,2).join(', ')}… cases-en un le matin, un le midi et le reste le soir.`:'Tous tes défis sont déjà faits, bravo !',`Séance du jour : ${sp.t} (${sp.d} min). ${sp.x}`,`Idée repas : ${rnd(MEALS)}`].filter(Boolean).join('\n\n');
+  d.am=t}
+ else{const g=n===5?3:n>=3?2:n>=1?1:0,nx=$('#next').textContent;const[q,a]=rnd(JOKES);
+  t=[rnd(PMWIN[g]),d.mood?MOODW[d.mood-1]:'Note ton humeur dans Aujourd\'hui, ça nourrit ton critère moral.',`Cette semaine : ${c.ok} jour${c.ok>1?'s':''} réussi${c.ok>1?'s':''} sur ${c.n}. Cagnotte : ${eur(solde())}. ${nx}.`,`Astuce pour demain : ${rnd(TIPS)}`,`Blague nulle du soir : ${q} ${a}`].filter(Boolean).join('\n\n');
+  d.pm=t}
+ save(dk());$('#coachOut').textContent=t;renderCoach();renderToday()}
+$('#bAM').addEventListener('click',()=>coach('am'));$('#bPM').addEventListener('click',()=>coach('pm'));
+$('#bMeal').addEventListener('click',()=>{$('#coachOut').textContent='Idée repas express : '+rnd(MEALS)+'\n\nRepère simple : la moitié de l\'assiette en légumes, un quart de féculents (complets si possible), un quart de protéines.'});
+$('#doRestore').addEventListener('click',()=>{try{const v=JSON.parse($('#restore').value);if(!v||!v.profile||!v.days)throw 0;S={...S,...v};S.wallet.plum=S.wallet.plum||[];S.weekly=S.weekly||{list:[]};cache();$('#restore').value='';render();$('#copyMsg').textContent='Sauvegarde restaurée.'}catch(e){$('#copyMsg').textContent='Ce texte n\'est pas une sauvegarde valide.'}});
+
+/* ---------- démarrage ---------- */
+route();render();setSync('Données gardées sur ce téléphone · pense à ta sauvegarde');
+}
+</script>
+</body>
+</html>
